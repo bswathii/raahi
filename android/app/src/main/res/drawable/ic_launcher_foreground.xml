@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Launcher icon foreground: the logo's white "P" with its violet orb (ic_pillion_logo, 64-unit
+  Launcher icon foreground: the logo's white "P" with its violet orb (ic_raahi_logo, 64-unit
   space) scaled 1.2x and centred. Its box (28 x 38 units) spans 33.6 x 45.6 dp, a 28 dp radius
   from the centre: inside the adaptive icon's 33 dp safe zone, so no launcher mask cuts it.
 -->

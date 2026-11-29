@@ -36,3 +36,7 @@ Thumbs.db
 # /brag trailer projects and renders (large, kept local)
 brag-film/
 brag-output/
+
+# Frontend build artifacts
+frontend/dist/
+frontend/tsconfig.tsbuildinfo

@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-  One command to get a Pillion test session up: tunnel, backend and phone, with OK/FAIL checks.
+  One command to get a Raahi test session up: tunnel, backend and phone, with OK/FAIL checks.
 
 .DESCRIPTION
   1. Tunnel: keeps the cloudflared tunnel in backend/.env (PUBLIC_BASE_URL) if it still answers;
@@ -93,7 +93,7 @@ function Get-TunnelState([string]$url) {
 
 function Get-ListenerPids { @(Get-NetTCPConnection -LocalPort $Port -State Listen -ErrorAction SilentlyContinue | Select-Object -ExpandProperty OwningProcess -Unique) }
 
-# Stops every Pillion backend on the port, with its `node --watch` parent (which would otherwise
+# Stops every Raahi backend on the port, with its `node --watch` parent (which would otherwise
 # start it again on the next file save, next to the new one). Anything else on the port is left alone.
 function Stop-Backends {
     foreach ($id in Get-ListenerPids) {
@@ -111,7 +111,7 @@ function Stop-Backends {
 }
 
 function Start-Backend {
-    $command = "`$Host.UI.RawUI.WindowTitle = 'Pillion backend'; Set-Location -LiteralPath '$backendDir'; npm run dev"
+    $command = "`$Host.UI.RawUI.WindowTitle = 'Raahi backend'; Set-Location -LiteralPath '$backendDir'; npm run dev"
     Start-Process -FilePath 'powershell.exe' -ArgumentList '-NoExit', '-Command', $command | Out-Null
     for ($i = 0; $i -lt 30; $i++) {
         Start-Sleep -Seconds 1
@@ -144,9 +144,9 @@ function Start-Tunnel {
     Get-CimInstance Win32_Process -Filter "Name='cloudflared.exe'" -ErrorAction SilentlyContinue |
         Where-Object { $_.CommandLine -match "--url http://localhost:$Port" } |
         ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
-    $log = Join-Path $env:TEMP "pillion-tunnel-$Port-$(Get-Date -Format 'yyyyMMdd-HHmmss').log"
+    $log = Join-Path $env:TEMP "raahi-tunnel-$Port-$(Get-Date -Format 'yyyyMMdd-HHmmss').log"
     # cloudflared writes the log itself (--logfile, opened for shared reading); the window shows it too.
-    $command = "`$Host.UI.RawUI.WindowTitle = 'Pillion tunnel'; & '$exe' tunnel --no-autoupdate --protocol http2 --logfile '$log' --url http://localhost:$Port"
+    $command = "`$Host.UI.RawUI.WindowTitle = 'Raahi tunnel'; & '$exe' tunnel --no-autoupdate --protocol http2 --logfile '$log' --url http://localhost:$Port"
     Start-Process -FilePath 'powershell.exe' -ArgumentList '-NoExit', '-Command', $command -WindowStyle Minimized | Out-Null
     $url = $null
     for ($i = 0; $i -lt 45; $i++) {
@@ -175,7 +175,7 @@ function Invoke-Adb {
 }
 
 if (-not (Test-Path -LiteralPath $envFile)) { throw "backend/.env not found (copy backend/.env.example and fill it in)." }
-Write-Host "Pillion start ($root)"
+Write-Host "Raahi start ($root)"
 
 # ---- 1. Tunnel
 $tunnel = Get-EnvValue 'PUBLIC_BASE_URL'
@@ -183,7 +183,7 @@ $tunnelState = if ($NewTunnel) { 'down' } else { Get-TunnelState $tunnel }
 $envChanged = $false
 if ($tunnelState -eq 'down') {
     if ($tunnel -and -not $NewTunnel) { Info "tunnel in backend/.env no longer answers: $tunnel" }
-    Info 'starting a new cloudflared tunnel (window "Pillion tunnel")...'
+    Info 'starting a new cloudflared tunnel (window "Raahi tunnel")...'
     $newUrl = Start-Tunnel
     if ($newUrl) {
         Set-EnvValue 'PUBLIC_BASE_URL' $newUrl
@@ -191,7 +191,7 @@ if ($tunnelState -eq 'down') {
         $envChanged = $true
         Report $true 'New tunnel; PUBLIC_BASE_URL updated in backend/.env' $newUrl
     } else {
-        Report $false 'New tunnel' "no URL from cloudflared; see the newest $env:TEMP\pillion-tunnel-$Port-*.log"
+        Report $false 'New tunnel' "no URL from cloudflared; see the newest $env:TEMP\raahi-tunnel-$Port-*.log"
     }
 } else {
     Info "keeping the tunnel in backend/.env: $tunnel"
@@ -211,14 +211,14 @@ if ($reason) {
     Stop-Backends
     $health = Start-Backend
 } elseif ($listeners.Count -eq 0) {
-    Info 'starting the backend (npm run dev, window "Pillion backend")...'
+    Info 'starting the backend (npm run dev, window "Raahi backend")...'
     $health = Start-Backend
 }
 if ($health) {
     Report $true "Backend on this laptop" "voice $($health.voiceStack), llm $($health.llm), jev $($health.jev), maps $($health.maps), active agents $($health.activeAgents)"
     Report ($health.tools -and $health.tunnel -eq $tunnelHost) 'Backend uses the current tunnel' "$($health.tunnel)"
 } else {
-    Report $false 'Backend on this laptop' "no answer on http://127.0.0.1:$Port/health; see the 'Pillion backend' window"
+    Report $false 'Backend on this laptop' "no answer on http://127.0.0.1:$Port/health; see the 'Raahi backend' window"
 }
 
 $hostSetting = Get-EnvValue 'HOST'
@@ -281,7 +281,7 @@ if ($SkipPhone) {
     if ($serial) {
         Invoke-Adb -s $serial reverse "tcp:$Port" "tcp:$Port" | Out-Null
         Report ((Invoke-Adb -s $serial reverse --list) -match "tcp:$Port\s+tcp:$Port") "adb reverse tcp:$Port" $serial
-        Info "phone: $((Invoke-Adb -s $serial shell getprop ro.product.model).Trim()), app installed: $([bool]((Invoke-Adb -s $serial shell pm list packages app.pillion) -match 'app\.pillion'))"
+        Info "phone: $((Invoke-Adb -s $serial shell getprop ro.product.model).Trim()), app installed: $([bool]((Invoke-Adb -s $serial shell pm list packages app.raahi) -match 'app\.raahi'))"
         # From the phone itself. stdin stays open briefly: adb reverse drops a connection whose sender is done.
         $routes = [ordered]@{ 'adb reverse' = '127.0.0.1' }
         if ($lanIp) { $routes['Wi-Fi'] = $lanIp }

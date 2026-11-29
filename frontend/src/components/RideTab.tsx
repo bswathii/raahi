@@ -48,6 +48,13 @@ export function RideTab({
     source: string;
   } | null>(null);
   const [completing, setCompleting] = useState(false);
+  const [liveRoute, setLiveRoute] = useState<{
+    distanceKm: number | null;
+    etaMinutes: number | null;
+    routeSource: string;
+  } | null>(null);
+  const [liveRouteError, setLiveRouteError] = useState<string | null>(null);
+  const [liveRouteLoading, setLiveRouteLoading] = useState(false);
 
   useEffect(() => {
     const lat = geo.coords?.lat ?? 12.9716;
@@ -57,6 +64,51 @@ export function RideTab({
       .then((res) => setWeather(res.weather))
       .catch(() => {});
   }, [geo.coords?.lat, geo.coords?.lng]);
+
+  useEffect(() => {
+    if (!activeOrder) {
+      setLiveRoute(null);
+      setLiveRouteError(null);
+      return;
+    }
+    if (geo.permission === 'denied' || geo.permission === 'unsupported') {
+      setLiveRoute(null);
+      setLiveRouteError(
+        geo.permission === 'denied'
+          ? 'Location permission denied — showing the stored estimate.'
+          : 'Location unavailable in this browser — showing the stored estimate.',
+      );
+      return;
+    }
+    let stale = false;
+    setLiveRouteLoading(true);
+    const lat = geo.coords?.lat ?? 12.9716;
+    const lng = geo.coords?.lng ?? 77.5946;
+    api
+      .getNextDeliveryRoute(lat, lng)
+      .then((res) => {
+        if (stale || !res.activeOrder || res.activeOrder.id !== activeOrder.id) return;
+        if (res.etaMinutes == null) {
+          setLiveRoute(null);
+          setLiveRouteError('Routing service unavailable — showing the stored estimate.');
+          return;
+        }
+        setLiveRoute({ distanceKm: res.distanceKm, etaMinutes: res.etaMinutes, routeSource: res.routeSource });
+        setLiveRouteError(null);
+      })
+      .catch(() => {
+        if (!stale) {
+          setLiveRoute(null);
+          setLiveRouteError('Live routing unavailable — showing the stored estimate.');
+        }
+      })
+      .finally(() => {
+        if (!stale) setLiveRouteLoading(false);
+      });
+    return () => {
+      stale = true;
+    };
+  }, [activeOrder?.id, geo.coords?.lat, geo.coords?.lng, geo.permission]);
 
   async function handleComplete() {
     if (!activeOrder || completing) return;
@@ -136,10 +188,24 @@ export function RideTab({
                   <span style={{ fontSize: 14 }}>{activeOrder.drop_address}</span>
                 </div>
                 <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                  {liveRouteLoading ? (
+                    <span className="badge">Updating live ETA…</span>
+                  ) : liveRoute?.etaMinutes != null ? (
+                    <>
+                      <span className="badge emerald">~{liveRoute.etaMinutes} min live ETA</span>
+                      {liveRoute.distanceKm != null && <span className="badge emerald">{liveRoute.distanceKm} km live</span>}
+                    </>
+                  ) : null}
                   <span className="badge">{activeOrder.distance_km ?? '?'} km</span>
-                  <span className="badge">~{activeOrder.eta_minutes ?? '?'} min ETA</span>
+                  <span className="badge">~{activeOrder.eta_minutes ?? '?'} min stored ETA</span>
                   <span className="badge emerald">{activeOrder.status.replace('_', ' ')}</span>
                 </div>
+                {(liveRouteError || geo.simulatedBengaluru) && !liveRouteLoading && (
+                  <span className="muted" style={{ fontSize: 12 }}>
+                    {liveRouteError ??
+                      'Using a simulated Bengaluru location — live ETA may not reflect your real route.'}
+                  </span>
+                )}
               </div>
 
               <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>

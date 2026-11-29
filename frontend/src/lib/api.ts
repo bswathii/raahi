@@ -18,6 +18,11 @@ async function apiJson<T>(url: string, init?: RequestInit): Promise<T> {
 export const api = {
   getState: () => apiJson<DashboardState>('/api/state'),
 
+  getNextDeliveryRoute: (lat: number, lng: number) =>
+    apiJson<{ activeOrder: Order | null; distanceKm: number | null; etaMinutes: number | null; routeSource: string }>(
+      `/api/next-delivery/route?lat=${lat}&lng=${lng}`,
+    ),
+
   setRiderStatus: (status: RiderStatus) =>
     apiJson<{ ok: boolean; rider: DashboardState['rider'] }>('/api/rider/status', {
       method: 'POST',

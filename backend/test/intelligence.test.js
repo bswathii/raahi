@@ -178,3 +178,34 @@ test('Duplicate confirmation on same pendingAction object is prevented', async (
   const second = executePendingAction(db, db.getPendingActionById(prep.pendingAction.id), 'en');
   assert.equal(second.status, 'duplicate_prevented');
 });
+
+test('Confirming a cancelled pending action is refused', async () => {
+  const db = await freshDb();
+  const prep = await processCommand({
+    db,
+    sessionId: 's8',
+    text: 'Send message to Rahul reaching in 9 minutes',
+  });
+  const actionId = prep.pendingAction.id;
+  const cancelled = db.markPendingActionStatus(actionId, 'cancelled');
+  assert.equal(cancelled.status, 'cancelled');
+
+  const result = executePendingAction(db, db.getPendingActionById(actionId), 'en');
+  assert.equal(result.status, 'cancelled_action_not_executable');
+  assert.equal(db.getPendingActionById(actionId).status, 'cancelled');
+});
+
+test('Confirming an expired pending action is refused and marks it expired', async () => {
+  const db = await freshDb();
+  const prep = await processCommand({
+    db,
+    sessionId: 's9',
+    text: 'Send message to Rahul reaching in 9 minutes',
+  });
+  const actionId = prep.pendingAction.id;
+  db.run('UPDATE pending_actions SET expires_at = ? WHERE id = ?', [Date.now() - 1000, actionId]);
+
+  const result = executePendingAction(db, db.getPendingActionById(actionId), 'en');
+  assert.equal(result.status, 'expired');
+  assert.equal(db.getPendingActionById(actionId).status, 'expired');
+});

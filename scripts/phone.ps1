@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-  Build, install and run the Pillion debug app on a real phone (USB or wireless debugging).
+  Build, install and run the Raahi debug app on a real phone (USB or wireless debugging).
 
 .DESCRIPTION
   1. Picks the connected phone (or -Serial).
@@ -95,7 +95,7 @@ if (-not $SkipBuild) {
     # Gradle writes warnings (e.g. "SDK processing") to stderr; only its exit code means failure.
     $ErrorActionPreference = 'Continue'
     try {
-        & .\gradlew.bat :app:assembleDebug -q "-PPILLION_BACKEND_URL=$backendUrls" 2>&1 | ForEach-Object { "$_" }
+        & .\gradlew.bat :app:assembleDebug -q "-PRAAHI_BACKEND_URL=$backendUrls" 2>&1 | ForEach-Object { "$_" }
         if ($LASTEXITCODE -ne 0) { throw 'Gradle build failed.' }
     } finally {
         $ErrorActionPreference = 'Stop'
@@ -104,8 +104,8 @@ if (-not $SkipBuild) {
 }
 & $adb -s $Serial install -r $apk
 if ($LASTEXITCODE -ne 0) { throw 'Install failed (on Realme, allow "Install via USB" in Developer options).' }
-& $adb -s $Serial shell am start -n app.pillion/.MainActivity | Out-Null
-Write-Host "Pillion installed and launched."
+& $adb -s $Serial shell am start -n app.raahi/.MainActivity | Out-Null
+Write-Host "Raahi installed and launched."
 
 # 4. Logs.
 if (-not $NoLogcat) {

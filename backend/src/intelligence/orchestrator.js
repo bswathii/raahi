@@ -550,6 +550,12 @@ export function executePendingAction(db, pending, lang = 'en', trace = []) {
     db.markPendingActionStatus(pending.id, 'expired');
     return { status: 'expired', reply: 'This confirmation expired. Please repeat the command.' };
   }
+  if (pending.status === 'cancelled') {
+    return {
+      status: 'cancelled_action_not_executable',
+      reply: `This ${pending.kind.toUpperCase()} to ${pending.recipient_name} was cancelled and cannot be confirmed. Please repeat the command.`,
+    };
+  }
   if (pending.status === 'handed_off') {
     return {
       status: 'duplicate_prevented',

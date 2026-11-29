@@ -276,7 +276,7 @@ export async function createApp({ db: customDb } = {}) {
     res.json({ ok: true, events, contacts: db.getEmergencyContacts() });
   });
 
-  // ---- Live Guardian (Consent-based, Expiring Token, Non-Agora) ----
+  // ---- Live Guardian (Consent-based, Expiring Token) ----
   app.post('/api/guardian/start', (req, res) => {
     if (!config.guardian.enabled) return res.status(403).json({ error: 'guardian_disabled' });
     const rider = db.getRiderState();

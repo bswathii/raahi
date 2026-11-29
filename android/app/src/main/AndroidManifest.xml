@@ -23,7 +23,7 @@
     <!-- Voice actions: next-drop ETA and nearby places need the rider's position. -->
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
-    <!-- Message / call the customer after a spoken yes; call state pauses Pillion during calls. -->
+    <!-- Message / call the customer after a spoken yes; call state pauses Raahi during calls. -->
     <uses-permission android:name="android.permission.SEND_SMS" />
     <uses-permission android:name="android.permission.CALL_PHONE" />
     <uses-permission android:name="android.permission.READ_PHONE_STATE" />
@@ -50,19 +50,19 @@
     </queries>
 
     <application
-        android:name=".PillionApp"
+        android:name=".RaahiApp"
         android:allowBackup="false"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:networkSecurityConfig="@xml/network_security_config"
         android:supportsRtl="true"
-        android:theme="@style/Theme.Pillion">
+        android:theme="@style/Theme.Raahi">
 
         <activity
             android:name=".MainActivity"
             android:exported="true"
-            android:theme="@style/Theme.Pillion.Launch"
+            android:theme="@style/Theme.Raahi.Launch"
             android:launchMode="singleTop">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -70,7 +70,7 @@
             </intent-filter>
         </activity>
 
-        <!-- "Share → Pillion: scan order" from the delivery app: reads the screenshot, then opens
+        <!-- "Share → Raahi: scan order" from the delivery app: reads the screenshot, then opens
              the ride screen. No window; never kept in the sharing app's task or in recents. -->
         <activity
             android:name=".ShareOrderActivity"
@@ -78,7 +78,7 @@
             android:exported="true"
             android:label="@string/share_target_label"
             android:noHistory="true"
-            android:theme="@style/Theme.Pillion.Invisible">
+            android:theme="@style/Theme.Raahi.Invisible">
             <intent-filter>
                 <action android:name="android.intent.action.SEND" />
                 <category android:name="android.intent.category.DEFAULT" />
@@ -93,8 +93,8 @@
             android:excludeFromRecents="true"
             android:exported="false"
             android:launchMode="singleInstance"
-            android:taskAffinity="app.pillion.alert"
-            android:theme="@style/Theme.Pillion.Alert" />
+            android:taskAffinity="app.raahi.alert"
+            android:theme="@style/Theme.Raahi.Alert" />
 
         <service
             android:name=".ride.RideService"

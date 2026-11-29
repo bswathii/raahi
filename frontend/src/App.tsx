@@ -22,7 +22,7 @@ export function App() {
   const [lastResponse, setLastResponse] = useState<CommandResponse | null>(null);
   const [history, setHistory] = useState<CommandResponse[]>([]);
   const [pendingAction, setPendingAction] = useState<PendingAction | null>(null);
-  const [voiceFeedbackEnabled, setVoiceFeedbackEnabled] = useState(false);
+  const [voiceFeedbackEnabled, setVoiceFeedbackEnabled] = useState(true);
   const [nearbyInitialCategory, setNearbyInitialCategory] = useState<string | undefined>(undefined);
 
   const [geo, setGeo] = useState<GeoState>({

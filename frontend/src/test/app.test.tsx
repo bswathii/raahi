@@ -128,12 +128,12 @@ describe('Raahi App UI & Workflows', () => {
     }) as unknown as typeof fetch;
   });
 
-  it('renders Raahi branding (no Pillion/Agora) and executes Wispr Flow command confirmation flow', async () => {
+  it('renders Raahi branding (no legacy branding) and executes Wispr Flow command confirmation flow', async () => {
     render(<App />);
 
     await waitFor(() => expect(screen.getByText('Rahul Verma')).toBeInTheDocument());
     expect(screen.getByText('Raahi')).toBeInTheDocument();
-    expect(screen.queryByText(/pillion/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/pillion|agora/i)).not.toBeInTheDocument();
 
     const input = screen.getByLabelText(/Raahi command input/i);
     fireEvent.change(input, {
