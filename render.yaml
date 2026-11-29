@@ -1,0 +1,20 @@
+services:
+  - type: web
+    name: raahi-app
+    runtime: node
+    plan: free
+    region: singapore
+    buildCommand: cd frontend && npm install && npm run build && cd ../backend && npm install && mkdir -p public/app && cp -r ../frontend/dist/* public/app/
+    startCommand: cd backend && node src/server.js
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "20"
+      - key: HOST
+        value: 0.0.0.0
+      - key: PORT
+        value: "3000"
+      - key: MAPS_PROVIDER
+        value: osm
+      - key: GUARDIAN_ENABLED
+        value: "true"

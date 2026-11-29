@@ -1,0 +1,31 @@
+services:
+  raahi:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: raahi-app
+    ports:
+      - "${PORT:-3000}:3000"
+    environment:
+      PORT: "3000"
+      HOST: "0.0.0.0"
+      NODE_ENV: "production"
+      DATA_DIR: "/app/data"
+      PUBLIC_BASE_URL: "${PUBLIC_BASE_URL:-http://localhost:3000}"
+      LLM_PROVIDER: "${LLM_PROVIDER:-none}"
+      OPENAI_API_KEY: "${OPENAI_API_KEY:-}"
+      OPENAI_MODEL: "${OPENAI_MODEL:-gpt-4o-mini}"
+      GEMINI_API_KEY: "${GEMINI_API_KEY:-}"
+      GEMINI_MODEL: "${GEMINI_MODEL:-gemini-2.0-flash}"
+      MAPS_PROVIDER: "${MAPS_PROVIDER:-osm}"
+      GEOAPIFY_API_KEY: "${GEOAPIFY_API_KEY:-}"
+      GOOGLE_MAPS_API_KEY: "${GOOGLE_MAPS_API_KEY:-}"
+      OPENWEATHER_API_KEY: "${OPENWEATHER_API_KEY:-}"
+      GUARDIAN_ENABLED: "${GUARDIAN_ENABLED:-true}"
+      GUARDIAN_LINK_TTL_MINUTES: "${GUARDIAN_LINK_TTL_MINUTES:-120}"
+    volumes:
+      - raahi_data:/app/data
+    restart: unless-stopped
+
+volumes:
+  raahi_data:

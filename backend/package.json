@@ -1,0 +1,22 @@
+{
+  "name": "raahi-backend",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Raahi backend: multilingual voice-first rider command orchestration, active delivery & earnings SQLite persistence, maps/places/weather providers, and Live Guardian.",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "test": "node --test test/intelligence.test.js test/api.test.js"
+  },
+  "engines": {
+    "node": ">=18.18"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.21.2",
+    "socket.io": "^4.8.1",
+    "sql.js": "^1.12.0"
+  }
+}
