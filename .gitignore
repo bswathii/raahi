@@ -16,6 +16,9 @@ docs/RELEASE_CHECKLIST.md
 node_modules/
 npm-debug.log*
 
+# Local SQLite database
+backend/data/*.db
+
 # Android / Gradle
 .gradle/
 build/

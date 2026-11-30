@@ -1,4 +1,5 @@
 import { existsSync, readFileSync } from 'node:fs';
+import { randomInt, randomUUID } from 'node:crypto';
 import { createServer } from 'node:http';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -6,6 +7,12 @@ import cors from 'cors';
 import express from 'express';
 import { Server as SocketIOServer } from 'socket.io';
 import { config, configStatus } from './config.js';
+import {
+  getAgoraVoiceConfigStatus,
+  startAgoraConversationalAgent,
+  stopAgoraConversationalAgent,
+} from './agoraAgent.js';
+import { generateRtcToken } from './voiceTokens.js';
 import { RaahiDatabase } from './db.js';
 import { guardianStatusPayload, startGuardianSession } from './guardian.js';
 import { executePendingAction, processCommand } from './intelligence/orchestrator.js';
@@ -27,6 +34,74 @@ export async function createApp({ db: customDb } = {}) {
 
   app.use(cors());
   app.use(express.json({ limit: '1mb' }));
+
+  app.get('/api/voice/status', (_req, res) => {
+    res.json(getAgoraVoiceConfigStatus());
+  });
+
+  async function handleStartVoice(_req, res) {
+    const voiceStatus = getAgoraVoiceConfigStatus();
+    if (!voiceStatus.rtcTokensReady) {
+      return res.status(503).json({
+        error: 'agora_not_configured',
+        message: 'Agora App ID and App Certificate are not configured on the backend.',
+        missing: voiceStatus.missing,
+      });
+    }
+    if (!voiceStatus.agentReady) {
+      return res.status(503).json({
+        error: 'agora_agent_not_configured',
+        message: 'Agora Conversational AI credentials (Customer ID/Secret, LLM key, TTS key) are not configured on the backend.',
+        missing: voiceStatus.missing,
+      });
+    }
+
+    const channel = `raahi-${randomUUID()}`;
+    const uid = randomInt(1000, 2 ** 31 - 2);
+    const agentUid = uid + 1;
+    try {
+      const rtcToken = generateRtcToken(channel, uid);
+      const activeOrder = db.getActiveOrder();
+      const agent = await startAgoraConversationalAgent({
+        channel,
+        agentUid,
+        riderUid: uid,
+        activeOrder,
+      });
+      res.json({
+        appId: process.env.AGORA_APP_ID,
+        channel,
+        token: rtcToken,
+        uid,
+        agentUid,
+        agentId: agent.agentId,
+        agentStatus: agent.status,
+        rideToken: randomUUID(),
+        guardianBaseUrl: null,
+        maxRideMinutes: 0,
+        callAnswer: false,
+      });
+    } catch (err) {
+      res.status(502).json({
+        error: 'agora_agent_start_failed',
+        message: err instanceof Error ? err.message : 'Failed to start Agora Conversational AI agent.',
+      });
+    }
+  }
+
+  async function handleStopVoice(req, res) {
+    const agentId = String(req.body?.agentId ?? '').trim();
+    if (agentId) {
+      await stopAgoraConversationalAgent(agentId);
+    }
+    res.json({ ok: true });
+  }
+
+  app.post('/api/voice/start', handleStartVoice);
+  app.post('/api/voice/stop', handleStopVoice);
+  app.post('/agent/start', handleStartVoice);
+  app.post('/agent/stop', handleStopVoice);
+
 
   io.on('connection', (socket) => {
     socket.on('guardian:subscribe', ({ token }) => {

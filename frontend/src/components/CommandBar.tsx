@@ -58,8 +58,13 @@ export function CommandBar({
     e?.preventDefault();
     const trimmed = text.trim();
     if (!trimmed || loading) return;
-    await onExecute(trimmed, inputMethod);
-    setText('');
+    setSpeechError(null);
+    try {
+      await onExecute(trimmed, inputMethod);
+      setText('');
+    } catch (err) {
+      setSpeechError(err instanceof Error ? err.message : 'Unable to reach Raahi backend.');
+    }
   }
 
   function handleMicToggle() {
@@ -84,7 +89,11 @@ export function CommandBar({
         setText(finalText);
         setInputMethod('web_speech');
         setListening(false);
-        void onExecute(finalText, 'web_speech').then(() => setText(''));
+        void onExecute(finalText, 'web_speech')
+          .then(() => setText(''))
+          .catch((err) => {
+            setSpeechError(err instanceof Error ? err.message : 'Unable to reach Raahi backend.');
+          });
       },
       onError: (err) => {
         setListening(false);

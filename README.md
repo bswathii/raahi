@@ -103,6 +103,19 @@ npm run build      # production build to frontend/dist (also served by the backe
 docker compose up --build
 ```
 
+### Production Build & Deployment
+
+Build the web frontend once, then start the Node backend (which automatically serves `frontend/dist` at `/` when `backend/public/app/index.html` or `frontend/dist/index.html` is present):
+
+```bash
+cd frontend && npm ci && npm run build
+cd ../backend && npm ci --omit=dev && npm start
+```
+
+- **Render:** `render.yaml` is pre-configured to build `frontend`, copy `frontend/dist` into `backend/public/app`, and start `node src/server.js` with health check `/api/health`.
+- **Docker:** `Dockerfile` uses a multi-stage Node 20 Alpine build to bundle `frontend/dist` into `backend/public/app`.
+- **Optional Agora token env vars:** `AGORA_APP_ID` and `AGORA_CERTIFICATE` (backend only) enable `POST /agent/start` token generation; they are not required for the web prototype.
+
 ## Tests
 
 ```bash

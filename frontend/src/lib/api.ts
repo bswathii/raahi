@@ -10,7 +10,8 @@ async function apiJson<T>(url: string, init?: RequestInit): Promise<T> {
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
-    throw new Error((data as { error?: string }).error || `Request failed (${res.status})`);
+    const errBody = data as { error?: string; message?: string };
+    throw new Error(errBody.message || errBody.error || `Request failed (${res.status})`);
   }
   return data as T;
 }
@@ -128,5 +129,25 @@ export const api = {
     apiJson<{ ok: boolean; status: unknown }>(`/api/guardian/${encodeURIComponent(token)}/stop`, {
       method: 'POST',
       body: JSON.stringify({ riderOk }),
+    }),
+
+  getVoiceStatus: () =>
+    apiJson<{ configured: boolean; rtcTokensReady: boolean; agentReady: boolean; missing: string[] }>('/api/voice/status'),
+
+  startVoiceSession: () =>
+    apiJson<{
+      appId: string;
+      channel: string;
+      token: string;
+      uid: number;
+      agentUid: number;
+      agentId: string;
+      agentStatus?: string;
+    }>('/api/voice/start', { method: 'POST', body: JSON.stringify({}) }),
+
+  stopVoiceSession: (agentId: string) =>
+    apiJson<{ ok: boolean }>('/api/voice/stop', {
+      method: 'POST',
+      body: JSON.stringify({ agentId }),
     }),
 };

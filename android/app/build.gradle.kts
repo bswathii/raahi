@@ -47,6 +47,7 @@ android {
         versionName = "1.1.0"
 
         buildConfigField("String", "APP_KEY", "\"$appKey\"")
+        buildConfigField("String", "AGORA_APP_ID", "\"${System.getenv("AGORA_APP_ID") ?: ""}\"")
     }
 
     signingConfigs {
